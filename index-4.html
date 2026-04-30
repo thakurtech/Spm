@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Praxis — Notes on the practice of software engineering</title>
+<meta name="description" content="A reading journal on software engineering fundamentals — process, design, testing, and maintenance." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=IBM+Plex+Serif:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4efe6;
+    --bg-2: #ebe4d6;
+    --ink: #1a1814;
+    --ink-soft: #4a4338;
+    --ink-faint: #8a8273;
+    --accent: #b8341a;
+    --accent-2: #2d4a3e;
+    --rule: #d6cdb8;
+    --paper: #faf6ec;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184,52,26,0.04) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(45,74,62,0.05) 0, transparent 50%);
+  }
+  ::selection { background: var(--accent); color: var(--paper); }
+
+  /* Masthead */
+  .masthead {
+    border-bottom: 1px solid var(--ink);
+    padding: 18px 32px 14px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    background: rgba(244,239,230,0.92);
+  }
+  .masthead-row {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+  }
+  .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    font-variation-settings: 'opsz' 144;
+  }
+  .brand-mark {
+    color: var(--accent);
+  }
+  .masthead-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    display: flex;
+    gap: 16px;
+  }
+  .masthead-meta span:not(:last-child)::after {
+    content: '·';
+    margin-left: 16px;
+    color: var(--ink-faint);
+  }
+
+  /* Section nav */
+  .section-nav {
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 32px;
+    background: var(--bg-2);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .section-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    gap: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .section-nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .section-nav a:hover, .section-nav a.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Container */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* Hero / Issue intro */
+  .issue-intro {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 32px;
+  }
+  .issue-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .issue-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(42px, 6vw, 76px);
+    line-height: 1.02;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    margin-bottom: 20px;
+    font-variation-settings: 'opsz' 144;
+  }
+  .issue-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .issue-deck {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 720px;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  /* Article grid */
+  .grid-section {
+    padding: 24px 0 64px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 24px;
+    border-top: 2px solid var(--ink);
+    padding-top: 14px;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .section-title .num {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 400;
+    margin-right: 12px;
+    vertical-align: super;
+  }
+  .section-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .article-card {
+    padding: 24px 24px 28px;
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .article-card:hover {
+    background: var(--paper);
+  }
+  .article-card:hover .card-title {
+    color: var(--accent);
+  }
+  .card-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .card-meta .weight {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
+    transition: color 0.2s;
+  }
+  .card-deck {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .card-byline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-top: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Reading view */
+  .reading-view {
+    display: none;
+    padding: 32px 0 96px;
+  }
+  .reading-view.active {
+    display: block;
+  }
+  .home-view.hidden {
+    display: none;
+  }
+  .back-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--ink-soft);
+    padding-bottom: 2px;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  .article-header {
+    max-width: 720px;
+    margin: 0 auto 48px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 32px;
+  }
+  .article-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .article-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    margin-bottom: 18px;
+    font-variation-settings: 'opsz' 144;
+  }
+  .article-deck {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .article-meta-row {
+    display: flex;
+    gap: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+  .article-meta-row .pill {
+    background: var(--accent);
+    color: var(--paper);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  .article-body {
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 18px;
+    line-height: 1.75;
+  }
+  .article-body .lede {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    line-height: 1.45;
+    font-weight: 300;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+  .article-body .lede::first-letter {
+    font-size: 64px;
+    font-weight: 600;
+    float: left;
+    line-height: 0.9;
+    margin: 6px 10px 0 0;
+    color: var(--accent);
+    font-family: 'Fraunces', serif;
+  }
+  .article-body h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 36px 0 14px;
+    line-height: 1.2;
+  }
+  .article-body h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin: 28px 0 10px;
+  }
+  .article-body p { margin-bottom: 18px; }
+  .article-body strong { font-weight: 600; color: var(--ink); }
+  .article-body em { color: var(--ink-soft); }
+  .article-body ul, .article-body ol {
+    margin: 0 0 22px 22px;
+  }
+  .article-body li { margin-bottom: 8px; }
+  .article-body code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    background: var(--bg-2);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--accent-2);
+  }
+
+  /* Pull quote / TL;DR */
+  .tldr {
+    border-left: 3px solid var(--accent);
+    padding: 18px 22px;
+    background: var(--paper);
+    margin: 24px 0 32px;
+  }
+  .tldr-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .tldr-content {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* PYQ block */
+  .pyq-block {
+    margin: 40px 0;
+    padding: 28px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+  }
+  .pyq-block .pyq-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #d4a574;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pyq-block .pyq-label::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #d4a574;
+    border-radius: 50%;
+  }
+  .pyq-block h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 18px;
+    color: var(--paper);
+  }
+  .pyq-block ol {
+    margin: 0;
+    padding-left: 22px;
+    list-style: none;
+    counter-reset: pyq;
+  }
+  .pyq-block ol li {
+    counter-increment: pyq;
+    margin-bottom: 14px;
+    padding-left: 8px;
+    position: relative;
+    font-size: 16px;
+    line-height: 1.5;
+    color: rgba(250, 246, 236, 0.92);
+  }
+  .pyq-block ol li::before {
+    content: 'Q' counter(pyq, decimal-leading-zero);
+    position: absolute;
+    left: -28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #d4a574;
+    top: 4px;
+  }
+  .pyq-block .pyq-marks {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #d4a574;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Tables */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 15px;
+  }
+  .compare-table th, .compare-table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    border-bottom: 2px solid var(--ink);
+    font-weight: 500;
+  }
+  .compare-table tr:hover { background: var(--paper); }
+
+  /* Formula block */
+  .formula {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 16px 20px;
+    margin: 18px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    border-radius: 2px;
+  }
+  .formula-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+  }
+
+  /* Next/prev */
+  .article-nav {
+    max-width: 720px;
+    margin: 64px auto 0;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .article-nav a {
+    flex: 1;
+    text-decoration: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .article-nav .nav-dir {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+  }
+  .article-nav .nav-title {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .article-nav a:hover .nav-title { color: var(--accent); }
+  .article-nav .next { text-align: right; }
+
+  /* Footer */
+  .footer {
+    border-top: 2px solid var(--ink);
+    padding: 32px;
+    background: var(--bg-2);
+    margin-top: 32px;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .masthead { padding: 14px 20px 12px; }
+    .container { padding: 0 20px; }
+    .section-nav { padding: 10px 20px; }
+    .article-grid { grid-template-columns: 1fr; }
+    .article-card { border-right: none; }
+    .masthead-meta { display: none; }
+    .article-body { font-size: 17px; }
+    .footer-inner { flex-direction: column; gap: 12px; text-align: center; }
+  }
+
+  /* Subtle entrance */
+  .fade-in {
+    animation: fadeIn 0.4s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-row">
+    <div class="brand" onclick="goHome()">Prax<span class="brand-mark">i</span>s</div>
+    <div class="masthead-meta">
+      <span>Vol. VI</span>
+      <span>Software Engineering</span>
+      <span id="today-date"></span>
+    </div>
+  </div>
+</header>
+
+<nav class="section-nav">
+  <div class="section-nav-inner">
+    <a onclick="scrollToUnit('unit-1')">I · Foundations &amp; SDLC</a>
+    <a onclick="scrollToUnit('unit-2')">II · Requirements &amp; Quality</a>
+    <a onclick="scrollToUnit('unit-3')">III · Design &amp; Metrics</a>
+    <a onclick="scrollToUnit('unit-4')">IV · Testing</a>
+    <a onclick="scrollToUnit('unit-5')">V · Maintenance &amp; Project Mgmt</a>
+  </div>
+</nav>
+
+<main>
+<!-- HOME VIEW -->
+<div class="home-view" id="home-view">
+<div class="container">
+
+  <section class="issue-intro">
+    <div class="issue-tag">Issue 06 · Reading list</div>
+    <h1 class="issue-title">Notes on the practice of <em>software engineering.</em></h1>
+    <p class="issue-deck">A working journal of essays, models, and case patterns — assembled for the practitioner who reads between obligations. Each piece is short, dense, and exam-honest.</p>
+  </section>
+
+  <section class="grid-section" id="unit-1">
+    <div class="section-header">
+      <h2 class="section-title"><span class="num">UNIT I</span>Foundations &amp; the SDLC</h2>
+      <span class="section-meta">7 Essays</span>
+    </div>
+    <div class="article-grid" id="grid-1"></div>
+  </section>
+
+  <section class="grid-section" id="unit-2">
+    <div class="section-header">
+      <h2 class="section-title"><span class="num">UNIT II</span>Requirements &amp; Quality Assurance</h2>
+      <span class="section-meta">8 Essays</span>
+    </div>
+    <div class="article-grid" id="grid-2"></div>
+  </section>
+
+  <section class="grid-section" id="unit-3">
+    <div class="section-header">
+      <h2 class="section-title"><span class="num">UNIT III</span>Design Strategies &amp; Metrics</h2>
+      <span class="section-meta">6 Essays</span>
+    </div>
+    <div class="article-grid" id="grid-3"></div>
+  </section>
+
+  <section class="grid-section" id="unit-4">
+    <div class="section-header">
+      <h2 class="section-title"><span class="num">UNIT IV</span>Software Testing</h2>
+      <span class="section-meta">5 Essays</span>
+    </div>
+    <div class="article-grid" id="grid-4"></div>
+  </section>
+
+  <section class="grid-section" id="unit-5">
+    <div class="section-header">
+      <h2 class="section-title"><span class="num">UNIT V</span>Maintenance &amp; Project Management</h2>
+      <span class="section-meta">5 Essays</span>
+    </div>
+    <div class="article-grid" id="grid-5"></div>
+  </section>
+
+</div>
+</div>
+
+<!-- READING VIEW -->
+<div class="reading-view" id="reading-view">
+  <div class="container">
+    <a class="back-link" onclick="goHome()">← Back to issue</a>
+    <article id="article-content"></article>
+    <div class="article-nav" id="article-nav"></div>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>Praxis · A reading journal</span>
+    <span>Set in Fraunces &amp; IBM Plex Serif</span>
+    <span>© MMXXVI</span>
+  </div>
+</footer>
+
+<script>
+// =============================================================
+// CONTENT — All 31 articles indexed by unit
+// =============================================================
+const ARTICLES = [
+  // ============ UNIT I ============
+  {
+    id: 'se-intro',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 01',
+    title: 'What software engineering actually is',
+    deck: 'On the difference between writing code and engineering software — and why the distinction matters more in 2026 than it did in 1968.',
+    cardDeck: 'A reframing: programming is an act, engineering is a discipline. The components, the characteristics, the crisis.',
+    weight: 'High frequency',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Software engineering is the systematic, disciplined application of engineering principles to the development, operation, and maintenance of software. The term, coined at the 1968 NATO conference, was an admission of failure: the world had learned to build bridges that did not collapse, but software was collapsing constantly.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">SE = systematic methods + measurable processes + quality discipline applied to software. Software components are programs + documentation + operating procedures. The "crisis" is the chronic gap between what we promise and what we ship.</div>
+      </div>
+
+      <h3>Software components</h3>
+      <p>A software product is not just source code. It comprises three components: <strong>programs</strong> (the executable artifact), <strong>documentation</strong> (requirements, design, user manuals), and <strong>operating procedures</strong> (installation guides, troubleshooting, runbooks). Examiners frequently ask candidates to enumerate these and explain why each is essential — the answer is that software without documentation cannot be maintained, and software without operating procedures cannot be deployed.</p>
+
+      <h3>Software characteristics</h3>
+      <ul>
+        <li><strong>Software is developed, not manufactured.</strong> There is no production line; cost is concentrated in design.</li>
+        <li><strong>Software does not wear out — but it does deteriorate.</strong> Failures come from changes, not friction.</li>
+        <li><strong>Most software is custom-built.</strong> Component reuse is the exception, not the rule.</li>
+        <li><strong>Software is intangible.</strong> Progress is hard to measure visually; this is the root of most project failures.</li>
+      </ul>
+
+      <h3>The software crisis</h3>
+      <p>The crisis refers to a recurring set of symptoms: projects deliver late, exceed budget, fail to meet requirements, and prove unmaintainable. The crisis is not a historical artifact — it remains observable in any codebase older than three years.</p>
+
+      <h3>Compared to conventional engineering</h3>
+      <p>Software engineering shares the use of formal processes, quality control, and lifecycle thinking with civil or mechanical engineering. It diverges in three crucial respects: there are no physical laws constraining design, the medium is infinitely malleable, and the "wear" model is inverted — software degrades through change, not use.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Define software engineering. Discuss its components and characteristics. <span class="pyq-marks">10 marks</span></li>
+          <li>What is the software crisis? List its causes and remedies. <span class="pyq-marks">7 marks</span></li>
+          <li>Compare software engineering with conventional engineering processes. <span class="pyq-marks">7 marks</span></li>
+          <li>Why is software said to deteriorate but not wear out? Explain. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'quality-attributes',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 02',
+    title: 'The quality attributes that actually matter',
+    deck: 'McCall, Boehm, ISO 9126 — three models that everyone cites and few read carefully.',
+    cardDeck: 'Correctness, reliability, maintainability, portability — and how examiners want you to organise them.',
+    weight: 'Medium',
+    readTime: '4 min',
+    body: `
+      <p class="lede">A software quality attribute is a measurable property of the software product. The trick examiners reward is not memorising every attribute, but organising them into the standard three-tier hierarchy.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Quality attributes split into <em>operational</em> (how it runs), <em>transitional</em> (how it moves), and <em>maintenance</em> (how it evolves). Memorise three or four under each heading and you have a 7-mark answer.</div>
+      </div>
+
+      <h3>Operational characteristics</h3>
+      <p>How the software performs in production. <strong>Correctness</strong> (does what is specified), <strong>efficiency</strong> (uses minimum resources), <strong>reliability</strong> (does not fail under stated conditions), <strong>integrity</strong> (resists unauthorised access), <strong>usability</strong> (a human can operate it without training), <strong>security</strong>.</p>
+
+      <h3>Transitional characteristics</h3>
+      <p>What happens when the software moves between environments. <strong>Portability</strong> (runs on different hardware/OS), <strong>reusability</strong> (modules can be lifted into other systems), <strong>interoperability</strong> (cooperates with external systems).</p>
+
+      <h3>Maintenance characteristics</h3>
+      <p><strong>Maintainability</strong> (defects can be located and fixed), <strong>flexibility</strong> (changes can be made), <strong>testability</strong> (the system can be exercised against its specification).</p>
+
+      <h3>McCall's quality model</h3>
+      <p>McCall organised eleven factors into the same three groups. The factors are not the point; the structure is. In any answer, draw the three-tier diagram first, then populate.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Discuss software quality attributes with suitable examples. <span class="pyq-marks">7 marks</span></li>
+          <li>Explain McCall's quality model. <span class="pyq-marks">7 marks</span></li>
+          <li>Differentiate between maintainability, flexibility, and testability. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'waterfall',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 03',
+    title: 'The Waterfall model, in full',
+    deck: 'The model everyone criticises and every examiner expects you to draw flawlessly.',
+    cardDeck: 'Six phases, one direction. The textbook starting point for every SDLC question.',
+    weight: 'Very high',
+    readTime: '5 min',
+    body: `
+      <p class="lede">The Waterfall model, proposed by Royce in 1970, is the linear sequential lifecycle in which each phase must complete before the next begins. It is named for its visual: stages cascade like water, never returning. It is also, paradoxically, the model Royce himself described as flawed.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Six phases — Requirements → Design → Implementation → Testing → Deployment → Maintenance. Each completes before the next starts. Works for stable, well-understood requirements. Fails when requirements change.</div>
+      </div>
+
+      <h3>The six phases</h3>
+      <ol>
+        <li><strong>Requirements analysis.</strong> Customer needs are gathered and documented in an SRS.</li>
+        <li><strong>System design.</strong> SRS is translated into architecture, modules, and interfaces.</li>
+        <li><strong>Implementation.</strong> The design is coded.</li>
+        <li><strong>Integration and testing.</strong> Modules are combined and verified against the SRS.</li>
+        <li><strong>Deployment.</strong> The product is released to the customer.</li>
+        <li><strong>Maintenance.</strong> Bug fixes and enhancements after release.</li>
+      </ol>
+
+      <h3>When it works</h3>
+      <ul>
+        <li>Requirements are stable and well understood.</li>
+        <li>Technology is mature.</li>
+        <li>The team has done similar projects before.</li>
+        <li>Project is short.</li>
+      </ul>
+
+      <h3>When it fails</h3>
+      <ul>
+        <li>Requirements emerge during development (the common case).</li>
+        <li>The customer cannot evaluate the product until the very end.</li>
+        <li>Late discovery of design flaws is catastrophic — there is no back-channel.</li>
+        <li>No working software exists until late in the schedule.</li>
+      </ul>
+
+      <h3>Advantages</h3>
+      <p>Simple to understand and manage. Phases produce clear deliverables. Easy to allocate resources. Suits small projects with fixed scope.</p>
+
+      <h3>Disadvantages</h3>
+      <p>No room for changes. High risk and uncertainty. Customer sees no working software until late. Not suitable for complex or long-duration projects.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Draw and explain the Waterfall model. List its merits and demerits. <span class="pyq-marks">10 marks</span></li>
+          <li>For what kind of projects is the Waterfall model suitable? Justify. <span class="pyq-marks">5 marks</span></li>
+          <li>Why is Waterfall called a linear sequential model? <span class="pyq-marks">2 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'prototype',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 04',
+    title: 'The Prototype model',
+    deck: 'When the customer cannot tell you what they want until they see it.',
+    cardDeck: 'Throwaway prototypes, evolutionary prototypes, and the politics of "this is just a draft".',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">The Prototype model addresses a structural problem in Waterfall: customers often cannot articulate what they want, but they can recognise it when they see it. The remedy is to build a quick, cheap version, show it, and iterate.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Build a working mock → show it → refine requirements → repeat → throw away or evolve into final product. Two flavours: throwaway and evolutionary.</div>
+      </div>
+
+      <h3>The phases</h3>
+      <ol>
+        <li><strong>Requirements gathering.</strong> Quick, partial — just enough to build something.</li>
+        <li><strong>Quick design.</strong> Focuses on user-visible aspects.</li>
+        <li><strong>Build prototype.</strong> Coded fast, often in different language than final.</li>
+        <li><strong>Customer evaluation.</strong> The prototype is demonstrated; feedback collected.</li>
+        <li><strong>Refinement.</strong> Requirements are sharpened, prototype updated.</li>
+        <li><strong>Engineer the product.</strong> Once requirements stabilise, the real product is built.</li>
+      </ol>
+
+      <h3>Two prototype philosophies</h3>
+      <p><strong>Throwaway prototyping:</strong> the prototype is discarded once requirements are clear. The final product is engineered from scratch. <strong>Evolutionary prototyping:</strong> the prototype is gradually refined into the production system.</p>
+
+      <h3>Advantages</h3>
+      <ul>
+        <li>Customers see working software early.</li>
+        <li>Missing requirements surface quickly.</li>
+        <li>Reduces risk for novel applications.</li>
+      </ul>
+
+      <h3>Disadvantages</h3>
+      <ul>
+        <li>Customers may mistake the prototype for the final product and resist re-engineering.</li>
+        <li>Developers cut corners on the prototype that propagate into production.</li>
+        <li>Total cost can exceed Waterfall if scope expands during iteration.</li>
+      </ul>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain the Prototype model with a neat diagram. <span class="pyq-marks">7 marks</span></li>
+          <li>Differentiate between throwaway and evolutionary prototyping. <span class="pyq-marks">5 marks</span></li>
+          <li>When would you prefer Prototype over Waterfall? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'spiral',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 05',
+    title: 'The Spiral model: risk as the organising principle',
+    deck: 'Boehm\'s 1988 contribution: a lifecycle in which risk, not phase, drives the work.',
+    cardDeck: 'Four quadrants, repeated. The model for high-risk, high-budget, long-duration projects.',
+    weight: 'Very high',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Barry Boehm proposed the Spiral model in 1988 as a meta-model — a framework that incorporates Waterfall, Prototyping, and Iterative development, but organises them around the central activity of <em>risk management</em>.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Four quadrants — Planning, Risk Analysis, Engineering, Evaluation — traversed in spirals. Each spiral produces a more refined version. Risk is identified and mitigated <em>before</em> investment in the next phase.</div>
+      </div>
+
+      <h3>The four quadrants</h3>
+      <ol>
+        <li><strong>Planning / Objective setting.</strong> Define objectives, alternatives, and constraints for this iteration.</li>
+        <li><strong>Risk analysis.</strong> Identify and evaluate risks. Consider alternatives. Build prototypes if needed to resolve uncertainty.</li>
+        <li><strong>Engineering / Development.</strong> Build and verify the next-level deliverable using the most appropriate technique.</li>
+        <li><strong>Evaluation / Customer review.</strong> Customer evaluates progress; planning for the next spiral begins.</li>
+      </ol>
+
+      <h3>How a spiral progresses</h3>
+      <p>Each loop around the spiral represents one phase of development — a concept-of-operation prototype, then a requirements prototype, then a design, then code. The radius of the spiral represents accumulated cost; the angle represents progress through the phases.</p>
+
+      <h3>When it works</h3>
+      <ul>
+        <li>Large, expensive, long-duration projects.</li>
+        <li>High technical or requirements risk.</li>
+        <li>Customer is willing to participate throughout.</li>
+      </ul>
+
+      <h3>Disadvantages</h3>
+      <ul>
+        <li>Requires risk assessment expertise that many teams lack.</li>
+        <li>Documentation overhead is high.</li>
+        <li>Not suitable for small or low-risk projects.</li>
+        <li>Termination conditions can be unclear.</li>
+      </ul>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Draw and explain the Spiral model. Discuss its four quadrants. <span class="pyq-marks">10 marks</span></li>
+          <li>Why is the Spiral model called a meta-model? <span class="pyq-marks">5 marks</span></li>
+          <li>How does Spiral handle risk differently from Waterfall? <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'evolutionary-iterative',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 06',
+    title: 'Evolutionary and Iterative Enhancement models',
+    deck: 'Two siblings often confused — and the small but examinable distinction between them.',
+    cardDeck: 'Build a piece, evolve it, ship it, repeat. The grandparents of agile.',
+    weight: 'Medium',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Both Evolutionary and Iterative Enhancement models reject the "build it all at once" assumption of Waterfall. They differ in what gets evolved.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Evolutionary:</strong> a complete-but-limited version is built, then expanded in capability over successive releases. <strong>Iterative Enhancement:</strong> the system is divided into modules; each iteration adds and refines modules until the full system is achieved.</div>
+      </div>
+
+      <h3>Evolutionary model</h3>
+      <p>The first delivery is a working subset of the full system. Customer feedback drives the next version. Each version is a complete product — just smaller in scope. Microsoft's release cadence on Windows is a real-world example.</p>
+
+      <h3>Iterative Enhancement model</h3>
+      <p>The system is decomposed into a sequence of increments. Iteration 1 delivers core functionality; iteration 2 adds the next module; each iteration produces a deliverable. Differs from Evolutionary in that the full design is fixed early — only the build sequence is iterative.</p>
+
+      <h3>Compared</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>Evolutionary</th><th>Iterative Enhancement</th></tr></thead>
+        <tbody>
+          <tr><td>Requirements</td><td>Refined as you go</td><td>Frozen early</td></tr>
+          <tr><td>Risk profile</td><td>Higher — scope drifts</td><td>Lower — scope is fixed</td></tr>
+          <tr><td>Customer involvement</td><td>Continuous</td><td>Mainly at boundaries</td></tr>
+          <tr><td>Best for</td><td>Novel domains</td><td>Well-understood domains</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain the Evolutionary development model with a diagram. <span class="pyq-marks">7 marks</span></li>
+          <li>Differentiate between the Evolutionary and Iterative Enhancement models. <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'sdlc-comparison',
+    unit: 1,
+    eyebrow: 'Foundations · Essay 07',
+    title: 'A practitioner\'s guide to picking an SDLC',
+    deck: 'The five-model comparison table that examiners reward and that practitioners actually use.',
+    cardDeck: 'When Waterfall, when Spiral, when Iterative — a decision matrix for the question that always comes up.',
+    weight: 'Very high',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Examiners reliably ask "which model would you choose for project X". The expected answer is not a single name; it is a justified mapping of project attributes to model strengths.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Stable requirements + small project → <strong>Waterfall</strong>. Unclear requirements → <strong>Prototype</strong>. High risk + large budget → <strong>Spiral</strong>. Unclear scope but stable core → <strong>Evolutionary</strong>. Modular system → <strong>Iterative</strong>.</div>
+      </div>
+
+      <h3>The decision matrix</h3>
+      <table class="compare-table">
+        <thead><tr><th>Model</th><th>Requirements</th><th>Risk</th><th>Customer involvement</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td>Waterfall</td><td>Frozen</td><td>Low</td><td>Start &amp; end only</td><td>Small, well-defined</td></tr>
+          <tr><td>Prototype</td><td>Unclear</td><td>Medium</td><td>Frequent</td><td>UI-heavy, novel domains</td></tr>
+          <tr><td>Spiral</td><td>Evolving</td><td>High</td><td>Continuous</td><td>Large, mission-critical</td></tr>
+          <tr><td>Evolutionary</td><td>Partial</td><td>Medium</td><td>High</td><td>Long-lived products</td></tr>
+          <tr><td>Iterative</td><td>Modular</td><td>Low–Medium</td><td>Periodic</td><td>Decomposable systems</td></tr>
+        </tbody>
+      </table>
+
+      <h3>How to write the answer</h3>
+      <p>Examiners reward a structured response: state the project attribute, name the matching model, justify in one sentence. For example: "Because the bank specified rigid regulatory requirements that cannot change, Waterfall is appropriate — the cost of late changes is prohibitive, and the requirements freeze is feasible."</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Compare Waterfall, Prototype, and Spiral models. <span class="pyq-marks">10 marks</span></li>
+          <li>Which SDLC model is most suitable for developing an e-commerce site? Justify. <span class="pyq-marks">7 marks</span></li>
+          <li>Discuss factors that influence the choice of an SDLC model. <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+
+  // ============ UNIT II ============
+  {
+    id: 'requirement-engineering',
+    unit: 2,
+    eyebrow: 'Requirements · Essay 01',
+    title: 'The Requirement Engineering process',
+    deck: 'Five activities that decide whether the project can succeed at all.',
+    cardDeck: 'Elicitation, analysis, documentation, review, management — the discipline before the discipline.',
+    weight: 'Very high',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Requirement Engineering is the systematic process of discovering, analysing, documenting, validating, and managing the requirements for a software system. The discipline exists because, by industry consensus, the cost of fixing a requirements defect rises by orders of magnitude as the project advances.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Five activities: <em>elicitation</em> (gathering), <em>analysis</em> (resolving conflicts), <em>documentation</em> (the SRS), <em>review</em> (validation), <em>management</em> (handling change). Skip any one and the project fails predictably.</div>
+      </div>
+
+      <h3>1. Elicitation</h3>
+      <p>The act of discovering requirements from stakeholders. Techniques: interviews, questionnaires, observation, JAD (Joint Application Development) sessions, prototyping, analysis of existing systems. The goal is to surface tacit knowledge — what users do without thinking about it.</p>
+
+      <h3>2. Analysis</h3>
+      <p>Requirements as elicited are typically incomplete, inconsistent, and ambiguous. Analysis classifies them (functional vs non-functional), prioritises them, and resolves conflicts between stakeholder groups.</p>
+
+      <h3>3. Documentation</h3>
+      <p>The result is the <strong>Software Requirements Specification (SRS)</strong> — a written contract between developer and customer. It must be unambiguous, complete, verifiable, consistent, and modifiable.</p>
+
+      <h3>4. Review (Validation)</h3>
+      <p>The SRS is reviewed by stakeholders, technical leads, and quality assurance to ensure it represents user needs accurately. Common techniques: requirement reviews, prototyping, model validation.</p>
+
+      <h3>5. Management</h3>
+      <p>Requirements change. Requirement Management is the activity of tracking, controlling, and propagating changes through the project — version control for requirements, traceability matrices, change-control boards.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain the Requirement Engineering process with all its activities. <span class="pyq-marks">10 marks</span></li>
+          <li>Differentiate between requirements elicitation and analysis. <span class="pyq-marks">5 marks</span></li>
+          <li>What is requirements management? Why is it necessary? <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'feasibility-study',
+    unit: 2,
+    eyebrow: 'Requirements · Essay 02',
+    title: 'The Feasibility Study',
+    deck: 'Three feasibilities — technical, economic, operational — and a fourth that examiners often add.',
+    cardDeck: 'The yes/no/not-yet decision that precedes all engineering work.',
+    weight: 'Medium',
+    readTime: '3 min',
+    body: `
+      <p class="lede">A Feasibility Study is the early-phase investigation that asks not "how should we build this" but "should we build this at all". It produces a feasibility report that recommends one of: proceed, abandon, or modify-and-revisit.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Four feasibilities are examined: <em>technical</em>, <em>economic</em>, <em>operational</em>, <em>legal/schedule</em>. The report informs the go/no-go decision before significant investment.</div>
+      </div>
+
+      <h3>Technical feasibility</h3>
+      <p>Can the system be built with current technology, within performance constraints, by the available team? Considers hardware, software, expertise, and integration with existing systems.</p>
+
+      <h3>Economic feasibility</h3>
+      <p>Cost-benefit analysis. Will benefits — financial, operational, strategic — outweigh costs over the system's lifetime? Includes development cost, operational cost, training, and opportunity cost.</p>
+
+      <h3>Operational feasibility</h3>
+      <p>Will the organisation actually use it? Considers user acceptance, organisational fit, and process change. Many technically successful systems fail here.</p>
+
+      <h3>Legal &amp; schedule feasibility</h3>
+      <p>Are there regulatory, contractual, or intellectual-property constraints? Can the project be completed in the required timeframe?</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>What is a feasibility study? Discuss its types with examples. <span class="pyq-marks">7 marks</span></li>
+          <li>Why is operational feasibility often more critical than technical feasibility? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'dfd',
+    unit: 2,
+    eyebrow: 'Requirements · Essay 03',
+    title: 'Data Flow Diagrams: the four-symbol grammar',
+    deck: 'A near-universal exam question. Get the symbols right and you cannot lose marks.',
+    cardDeck: 'Process, data store, external entity, data flow. Levelling, balancing, and the rules examiners check.',
+    weight: 'Very high (numerical)',
+    readTime: '5 min',
+    body: `
+      <p class="lede">A Data Flow Diagram (DFD) is a graphical representation of how data moves through a system. Introduced by Larry Constantine in the 1970s, it remains the most reliably examined notation in any software engineering course.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Four symbols: <strong>circle</strong> (process), <strong>open rectangle / parallel lines</strong> (data store), <strong>square</strong> (external entity), <strong>arrow</strong> (data flow). Levels: 0 (context), 1 (decomposition), 2+ (detail). Rules: every process has at least one input and one output; data flows are labelled.</div>
+      </div>
+
+      <h3>The four symbols</h3>
+      <ul>
+        <li><strong>Process (circle or rounded rectangle):</strong> a transformation of data. Labelled with a verb phrase. Numbered.</li>
+        <li><strong>Data Store (open rectangle / two parallel lines):</strong> data at rest. Labelled with a noun.</li>
+        <li><strong>External Entity (square):</strong> a source or sink of data outside the system boundary.</li>
+        <li><strong>Data Flow (arrow):</strong> data in motion. Always labelled with the data it carries.</li>
+      </ul>
+
+      <h3>Levelling</h3>
+      <p>DFDs are constructed in levels of increasing detail.</p>
+      <ul>
+        <li><strong>Level 0 (Context Diagram):</strong> the system as a single process, showing only its interactions with external entities.</li>
+        <li><strong>Level 1:</strong> the single process is decomposed into 3–7 sub-processes.</li>
+        <li><strong>Level 2 and below:</strong> each sub-process is further decomposed until processes are atomic.</li>
+      </ul>
+
+      <h3>Balancing</h3>
+      <p>The data flows entering and leaving a process at one level must match those at the decomposition level. This is the rule examiners check first.</p>
+
+      <h3>Common errors examiners flag</h3>
+      <ul>
+        <li>A process with input but no output (a "black hole").</li>
+        <li>A process with output but no input (a "miracle").</li>
+        <li>Unlabelled data flows.</li>
+        <li>Data flowing directly between two data stores without a process.</li>
+        <li>Data flowing directly between external entities (these are not part of the system).</li>
+      </ul>
+
+      <h3>Worked example: a library check-out</h3>
+      <p>Context level — one process "Library System", external entities "Member" and "Librarian". Member sends "borrow request"; system returns "issue receipt". Level 1 decomposes into "Validate Member", "Check Availability", "Issue Book", "Update Records" — each connected by labelled flows to the data stores "Member File" and "Book File".</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Draw a level-0 and level-1 DFD for a library management system. <span class="pyq-marks">10 marks</span></li>
+          <li>Explain DFD with its symbols and levelling. <span class="pyq-marks">7 marks</span></li>
+          <li>Draw a DFD for an online banking / hotel reservation / hospital management system. <span class="pyq-marks">10 marks</span></li>
+          <li>What is balancing in DFD? Why is it important? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'erd',
+    unit: 2,
+    eyebrow: 'Requirements · Essay 04',
+    title: 'Entity-Relationship diagrams in the SE context',
+    deck: 'A notation borrowed from the database world — and what examiners want from it here.',
+    cardDeck: 'Entities, attributes, relationships, cardinality — the data side of the SRS.',
+    weight: 'Medium',
+    readTime: '4 min',
+    body: `
+      <p class="lede">The Entity-Relationship diagram, due to Peter Chen (1976), models the static data structure of a system. In a software engineering paper it complements the DFD: where DFD models data <em>flow</em>, ERD models data <em>structure</em>.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Entity</strong> (rectangle) — a thing about which data is kept. <strong>Attribute</strong> (oval) — a property. <strong>Relationship</strong> (diamond) — an association between entities. <strong>Cardinality</strong> — how many of one relate to how many of another (1:1, 1:N, M:N).</div>
+      </div>
+
+      <h3>Components</h3>
+      <ul>
+        <li><strong>Entity:</strong> a thing of significance — Student, Course, Book.</li>
+        <li><strong>Attribute:</strong> a property of an entity — Student has Name, Roll Number, DOB. Key attributes are underlined.</li>
+        <li><strong>Relationship:</strong> a meaningful association — Student "enrols in" Course.</li>
+        <li><strong>Cardinality:</strong> the count constraint on a relationship.</li>
+      </ul>
+
+      <h3>Cardinality</h3>
+      <table class="compare-table">
+        <thead><tr><th>Type</th><th>Notation</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>One-to-one</td><td>1:1</td><td>Person has one Aadhaar</td></tr>
+          <tr><td>One-to-many</td><td>1:N</td><td>Department has many Employees</td></tr>
+          <tr><td>Many-to-many</td><td>M:N</td><td>Students enrol in Courses</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Attribute types</h3>
+      <ul>
+        <li><strong>Simple:</strong> atomic — Age.</li>
+        <li><strong>Composite:</strong> divisible — Address (Street + City + PIN).</li>
+        <li><strong>Derived:</strong> computed — Age from DOB.</li>
+        <li><strong>Multi-valued:</strong> several values — Phone numbers.</li>
+        <li><strong>Key:</strong> unique identifier — Roll Number.</li>
+      </ul>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Draw an ER diagram for a college / hospital / banking system. <span class="pyq-marks">7 marks</span></li>
+          <li>Explain different types of attributes in an ERD. <span class="pyq-marks">5 marks</span></li>
+          <li>What is cardinality? Explain with examples. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'decision-tables',
+    unit: 2,
+    eyebrow: 'Requirements · Essay 05',
+    title: 'Decision Tables: requirements that branch',
+    deck: 'When the requirement is "if X and Y but not Z, then…" — a decision table prevents ambiguity.',
+    cardDeck: 'Conditions, actions, rules. The notation that makes complex business logic specifiable.',
+    weight: 'Medium',
+    readTime: '3 min',
+    body: `
+      <p class="lede">A decision table is a tabular notation for specifying logic that depends on combinations of conditions. It is unbeatable when natural language becomes ambiguous — typically when more than two conditions interact.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Four quadrants: condition stub, condition entry, action stub, action entry. Each column is a rule — a unique combination of condition values mapped to actions.</div>
+      </div>
+
+      <h3>Structure</h3>
+      <p>A decision table has four parts:</p>
+      <ul>
+        <li><strong>Condition stub (top-left):</strong> lists the conditions to be tested.</li>
+        <li><strong>Condition entry (top-right):</strong> the values (Y/N or specific) for each rule.</li>
+        <li><strong>Action stub (bottom-left):</strong> lists the possible actions.</li>
+        <li><strong>Action entry (bottom-right):</strong> marks (X) which actions execute under each rule.</li>
+      </ul>
+
+      <h3>Worked example: discount policy</h3>
+      <p>Conditions: Customer is Member? Order > ₹5000?</p>
+      <table class="compare-table">
+        <thead><tr><th>Conditions</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr></thead>
+        <tbody>
+          <tr><td>Member?</td><td>Y</td><td>Y</td><td>N</td><td>N</td></tr>
+          <tr><td>Order &gt; ₹5000?</td><td>Y</td><td>N</td><td>Y</td><td>N</td></tr>
+          <tr><td>Apply 20% discount</td><td>X</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Apply 10% discount</td><td>—</td><td>X</td><td>X</td><td>—</td></tr>
+          <tr><td>No discount</td><td>—</td><td>—</td><td>—</td><td>X</td></tr>
+        </tbody>
+      </table>
+
+      <p>For <em>n</em> binary conditions, there are <em>2<sup>n</sup></em> rules. Examiners may ask you to construct the table from a verbal policy.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>What is a decision table? Construct one for [a given verbal policy]. <span class="pyq-marks">7 marks</span></li>
+          <li>Differentiate between decision tables and decision trees. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'srs',
+    unit: 2,
+    eyebrow: 'Requirements · Essay 06',
+    title: 'The SRS document and IEEE 830',
+    deck: 'Every section in the standard, why it exists, and what examiners check.',
+    cardDeck: 'IEEE 830-1998 — the contract template that every formal SRS still mirrors.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">The Software Requirements Specification is the formal output of the requirements process. The IEEE 830 standard, first issued in 1984 and revised in 1998, defines its structure. Even where teams use modern alternatives, examiners reward fluency with the IEEE outline.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">A good SRS is <strong>correct, unambiguous, complete, consistent, ranked, verifiable, modifiable, traceable</strong>. IEEE 830 organises content into Introduction, Overall Description, Specific Requirements, plus appendices.</div>
+      </div>
+
+      <h3>Characteristics of a good SRS</h3>
+      <ul>
+        <li><strong>Correct.</strong> Every requirement reflects an actual need.</li>
+        <li><strong>Unambiguous.</strong> Each requirement has one interpretation.</li>
+        <li><strong>Complete.</strong> No missing requirements; all responses to inputs are specified.</li>
+        <li><strong>Consistent.</strong> No conflicting requirements.</li>
+        <li><strong>Ranked.</strong> Importance and stability are noted.</li>
+        <li><strong>Verifiable.</strong> Each requirement can be tested.</li>
+        <li><strong>Modifiable.</strong> Structure permits changes without rewriting.</li>
+        <li><strong>Traceable.</strong> Each requirement is uniquely identifiable.</li>
+      </ul>
+
+      <h3>IEEE 830 outline</h3>
+      <ol>
+        <li><strong>Introduction.</strong> Purpose, scope, definitions, references, overview.</li>
+        <li><strong>Overall Description.</strong> Product perspective, functions, user characteristics, constraints, assumptions.</li>
+        <li><strong>Specific Requirements.</strong> Functional, performance, design constraints, interfaces, quality.</li>
+        <li><strong>Appendices.</strong> Supporting material.</li>
+        <li><strong>Index.</strong></li>
+      </ol>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>What are the characteristics of a good SRS? <span class="pyq-marks">7 marks</span></li>
+          <li>Discuss the IEEE 830 standard for SRS. <span class="pyq-marks">7 marks</span></li>
+          <li>Write an SRS for [a given system]. <span class="pyq-marks">10 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'sqa',
+    unit: 2,
+    eyebrow: 'Quality · Essay 07',
+    title: 'SQA, Verification, and Validation',
+    deck: 'Two famous Boehm questions — and the SQA plan that answers them.',
+    cardDeck: 'V&V, SQA plans, and the umbrella discipline that keeps quality from being an afterthought.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Software Quality Assurance is the systematic, planned set of activities to ensure that quality is built into software products. It is preventive, not just corrective.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Verification</strong> = "Are we building the product right?" (against the spec). <strong>Validation</strong> = "Are we building the right product?" (against user needs). The SQA Plan documents the entire quality regime.</div>
+      </div>
+
+      <h3>Verification vs Validation</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>Verification</th><th>Validation</th></tr></thead>
+        <tbody>
+          <tr><td>Question</td><td>Are we building the product right?</td><td>Are we building the right product?</td></tr>
+          <tr><td>Reference</td><td>Specification</td><td>User needs</td></tr>
+          <tr><td>Methods</td><td>Reviews, walkthroughs, inspections</td><td>Testing, demonstrations</td></tr>
+          <tr><td>When</td><td>Throughout development</td><td>Toward delivery</td></tr>
+        </tbody>
+      </table>
+
+      <h3>The SQA plan</h3>
+      <p>An SQA plan typically covers: management responsibilities, documentation requirements, standards and conventions, reviews and audits, testing strategy, problem reporting and corrective action, tools and techniques, code control, records collection, training, and risk management.</p>
+
+      <h3>Software Quality Frameworks</h3>
+      <p>Frameworks structure quality activities. The two examined repeatedly are <strong>ISO 9000</strong> (a generic quality-management standard adapted for software via ISO 9000-3) and <strong>SEI-CMM</strong> (Capability Maturity Model — five levels from Initial to Optimising).</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Differentiate between verification and validation. <span class="pyq-marks">5 marks</span></li>
+          <li>Explain SQA and its components. <span class="pyq-marks">7 marks</span></li>
+          <li>What does an SQA plan contain? <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'iso-cmm',
+    unit: 2,
+    eyebrow: 'Quality · Essay 08',
+    title: 'ISO 9000 and the SEI Capability Maturity Model',
+    deck: 'Five levels and a question that reliably appears in every paper.',
+    cardDeck: 'Initial, Repeatable, Defined, Managed, Optimising — the maturity ladder and the standard alongside it.',
+    weight: 'Very high',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Two reference frameworks dominate the SQA examination question: the ISO 9000 family of quality-management standards, and the SEI Capability Maturity Model. They are not competitors; they answer different questions.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>ISO 9000</strong> certifies that an organisation has a documented, followed quality system. <strong>SEI-CMM</strong> assesses the maturity of an organisation's process — five levels, each with key process areas.</div>
+      </div>
+
+      <h3>ISO 9000</h3>
+      <p>A family of standards from the International Organization for Standardization. ISO 9001 is the certifiable standard. ISO 9000-3 (now superseded) provided guidelines for applying 9001 to software. The premise: document what you do; do what you document; prove it.</p>
+
+      <h3>SEI Capability Maturity Model</h3>
+      <p>Developed by the Software Engineering Institute at Carnegie Mellon (1986–). Five levels:</p>
+      <ol>
+        <li><strong>Initial.</strong> Process is ad hoc; success depends on individual heroics.</li>
+        <li><strong>Repeatable.</strong> Basic project management is in place; success on similar projects is repeatable.</li>
+        <li><strong>Defined.</strong> Processes are documented and standardised across the organisation.</li>
+        <li><strong>Managed.</strong> Process and product are quantitatively measured and controlled.</li>
+        <li><strong>Optimising.</strong> Continuous process improvement using quantitative feedback.</li>
+      </ol>
+
+      <h3>Comparison</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>ISO 9000</th><th>SEI-CMM</th></tr></thead>
+        <tbody>
+          <tr><td>Origin</td><td>ISO (international)</td><td>SEI / DoD (US)</td></tr>
+          <tr><td>Type</td><td>Standard / certification</td><td>Maturity assessment</td></tr>
+          <tr><td>Granularity</td><td>Pass / fail</td><td>Five levels</td></tr>
+          <tr><td>Focus</td><td>Quality system</td><td>Process maturity</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain the SEI Capability Maturity Model with its five levels. <span class="pyq-marks">10 marks</span></li>
+          <li>Compare ISO 9000 and SEI-CMM. <span class="pyq-marks">7 marks</span></li>
+          <li>What are the key process areas at CMM level 2? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+
+  // ============ UNIT III ============
+  {
+    id: 'design-concepts',
+    unit: 3,
+    eyebrow: 'Design · Essay 01',
+    title: 'Architectural design: the big picture',
+    deck: 'Before modules, before functions — the structural decisions that govern everything after.',
+    cardDeck: 'Abstraction, modularity, hierarchy, refinement — the principles every design answer must reference.',
+    weight: 'Medium',
+    readTime: '3 min',
+    body: `
+      <p class="lede">Software design is the process of translating requirements into a representation of the software. Architectural design — the highest level — defines the structural elements, their relationships, and the principles governing their composition.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Architectural design produces the system structure: components, connectors, and deployment. Its concepts are <em>abstraction, modularity, hierarchy, information hiding, refinement</em>.</div>
+      </div>
+
+      <h3>Core design concepts</h3>
+      <ul>
+        <li><strong>Abstraction.</strong> Representing essential characteristics while suppressing detail.</li>
+        <li><strong>Modularity.</strong> Decomposition into separately named and addressable components.</li>
+        <li><strong>Hierarchy.</strong> Organising modules in tiers of control or dependency.</li>
+        <li><strong>Information hiding.</strong> Modules conceal internal data and decisions from clients.</li>
+        <li><strong>Refinement.</strong> Stepwise elaboration from abstract to concrete.</li>
+        <li><strong>Functional independence.</strong> Each module addresses a distinct sub-function.</li>
+      </ul>
+
+      <h3>Architectural styles</h3>
+      <ul>
+        <li><strong>Layered:</strong> tiers stacked, each using the one below — operating systems, web stacks.</li>
+        <li><strong>Client-server:</strong> requesters and responders.</li>
+        <li><strong>Pipe-and-filter:</strong> data flows through transformations — Unix shell.</li>
+        <li><strong>Object-oriented:</strong> encapsulated data + behaviour.</li>
+        <li><strong>Event-driven:</strong> components react to events on a bus.</li>
+      </ul>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain the basic concepts of software design. <span class="pyq-marks">7 marks</span></li>
+          <li>What is architectural design? Discuss common architectural styles. <span class="pyq-marks">10 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'coupling-cohesion',
+    unit: 3,
+    eyebrow: 'Design · Essay 02',
+    title: 'Coupling and Cohesion: the design quality criteria',
+    deck: 'Low coupling, high cohesion — the rule everyone quotes, with the levels examiners actually want.',
+    cardDeck: 'Seven types of cohesion, six types of coupling, and how to use them in an answer.',
+    weight: 'Very high',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Coupling and cohesion are the two design quality measures introduced by Stevens, Myers, and Constantine in 1974. They remain the most reliably examined design topic. The rule is simple — strive for low coupling and high cohesion — but exam answers require fluency with both hierarchies.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Cohesion</strong> measures how strongly the elements within a module belong together — high is good. <strong>Coupling</strong> measures the degree of interdependence between modules — low is good. Each has a worst-to-best hierarchy you must memorise.</div>
+      </div>
+
+      <h3>Cohesion (worst → best)</h3>
+      <ol>
+        <li><strong>Coincidental.</strong> Elements are grouped arbitrarily — the worst case.</li>
+        <li><strong>Logical.</strong> Elements perform similar logical functions, selected by a parameter.</li>
+        <li><strong>Temporal.</strong> Elements are executed at the same time — e.g., system initialisation.</li>
+        <li><strong>Procedural.</strong> Elements are part of a single procedure.</li>
+        <li><strong>Communicational.</strong> Elements operate on the same data.</li>
+        <li><strong>Sequential.</strong> Output of one element is input to the next.</li>
+        <li><strong>Functional.</strong> All elements contribute to a single, well-defined task — the best case.</li>
+      </ol>
+
+      <h3>Coupling (worst → best)</h3>
+      <ol>
+        <li><strong>Content coupling.</strong> One module modifies the internals of another — the worst.</li>
+        <li><strong>Common coupling.</strong> Modules share global data.</li>
+        <li><strong>External coupling.</strong> Modules share an external imposed format / protocol.</li>
+        <li><strong>Control coupling.</strong> One module controls another's logic by a flag.</li>
+        <li><strong>Stamp coupling.</strong> Modules share a composite data structure but use only parts of it.</li>
+        <li><strong>Data coupling.</strong> Modules share only the data they need, via parameters — the best.</li>
+      </ol>
+
+      <h3>Why it matters</h3>
+      <p>Highly coupled, weakly cohesive systems propagate change. A small modification ripples; testing becomes intractable; reuse becomes impossible. The two measures are the design-time predictors of maintenance cost.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>What are coupling and cohesion? Explain their types with examples. <span class="pyq-marks">10 marks</span></li>
+          <li>Why is low coupling and high cohesion desirable? <span class="pyq-marks">5 marks</span></li>
+          <li>Differentiate between content coupling and data coupling. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'design-strategies',
+    unit: 3,
+    eyebrow: 'Design · Essay 03',
+    title: 'Function-Oriented vs Object-Oriented design',
+    deck: 'The two paradigms that have organised software since the 1970s.',
+    cardDeck: 'Top-down and bottom-up. When functions are first-class, when objects are.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">A design strategy is the organising principle by which a system is decomposed. The two strategies you must contrast are Function-Oriented (FOD) and Object-Oriented (OOD) — and the orthogonal directions Top-Down and Bottom-Up.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>FOD:</strong> decompose by what the system <em>does</em> — functions and data flow. Output: structure chart. <strong>OOD:</strong> decompose by what the system <em>is</em> — objects with state and behaviour. Output: class diagram.</div>
+      </div>
+
+      <h3>Function-Oriented Design</h3>
+      <p>The system is viewed as a transformation of input data into output data. Decomposition follows the data flow — DFDs map directly to structure charts. Data and functions are separate. Functions call functions; data is shared via parameters or globals.</p>
+
+      <h3>Object-Oriented Design</h3>
+      <p>The system is viewed as a community of cooperating objects. Each object encapsulates state (attributes) and behaviour (methods). Decomposition is by problem-domain entity, not by function. Inheritance, polymorphism, and encapsulation are the structuring tools.</p>
+
+      <h3>Top-Down vs Bottom-Up</h3>
+      <p><strong>Top-Down:</strong> start from the highest-level abstraction, decompose into sub-modules, decompose each in turn. Suits well-understood domains. <strong>Bottom-Up:</strong> start from primitive utilities and combine them into higher-level constructs. Suits domains where reusable components already exist.</p>
+
+      <h3>Comparison</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>FOD</th><th>OOD</th></tr></thead>
+        <tbody>
+          <tr><td>Unit of decomposition</td><td>Function</td><td>Object</td></tr>
+          <tr><td>Data and behaviour</td><td>Separate</td><td>Encapsulated</td></tr>
+          <tr><td>Reuse mechanism</td><td>Function libraries</td><td>Inheritance / composition</td></tr>
+          <tr><td>Notation</td><td>DFD, structure chart</td><td>Class diagram, sequence diagram</td></tr>
+          <tr><td>Suits</td><td>Computation-heavy systems</td><td>Domain-rich systems</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Compare Function-Oriented and Object-Oriented design strategies. <span class="pyq-marks">10 marks</span></li>
+          <li>Differentiate between top-down and bottom-up design. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'halstead',
+    unit: 3,
+    eyebrow: 'Metrics · Essay 04',
+    title: 'Halstead\'s Software Science',
+    deck: 'A 1977 attempt to derive program properties from operator and operand counts.',
+    cardDeck: 'n1, n2, N1, N2 — and the formulae you must produce verbatim under exam conditions.',
+    weight: 'High (numerical)',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Maurice Halstead proposed in 1977 that software, like physics, has measurable properties derivable from a few primitives. His <em>Software Science</em> derives volume, difficulty, and effort from four basic counts. The formulae are mechanical; the trick is producing them flawlessly.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Count <em>n₁</em> (distinct operators), <em>n₂</em> (distinct operands), <em>N₁</em> (total operators), <em>N₂</em> (total operands). Derive everything else by formula.</div>
+      </div>
+
+      <h3>The four primitive counts</h3>
+      <ul>
+        <li><strong>n₁</strong> — number of distinct operators</li>
+        <li><strong>n₂</strong> — number of distinct operands</li>
+        <li><strong>N₁</strong> — total occurrences of operators</li>
+        <li><strong>N₂</strong> — total occurrences of operands</li>
+      </ul>
+
+      <h3>Derived measures</h3>
+      <div class="formula">
+        <div class="formula-label">Vocabulary</div>
+        n = n₁ + n₂
+      </div>
+      <div class="formula">
+        <div class="formula-label">Length</div>
+        N = N₁ + N₂
+      </div>
+      <div class="formula">
+        <div class="formula-label">Volume</div>
+        V = N × log₂(n)
+      </div>
+      <div class="formula">
+        <div class="formula-label">Difficulty</div>
+        D = (n₁ / 2) × (N₂ / n₂)
+      </div>
+      <div class="formula">
+        <div class="formula-label">Effort</div>
+        E = D × V
+      </div>
+      <div class="formula">
+        <div class="formula-label">Time required (in seconds)</div>
+        T = E / 18
+      </div>
+      <div class="formula">
+        <div class="formula-label">Estimated bugs</div>
+        B = V / 3000
+      </div>
+
+      <h3>Worked counting</h3>
+      <p>For the statement <code>if (a &gt; b) max = a; else max = b;</code> — operators are <code>if, (), &gt;, =, ;, else</code>; operands are <code>a, b, max</code>. Count occurrences and apply the formulae.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain Halstead's software science measures. <span class="pyq-marks">7 marks</span></li>
+          <li>Compute Halstead measures for the given program. <span class="pyq-marks">10 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'function-points',
+    unit: 3,
+    eyebrow: 'Metrics · Essay 05',
+    title: 'Function Point Analysis',
+    deck: 'A size measure that does not depend on lines of code — Allan Albrecht, IBM, 1979.',
+    cardDeck: 'Five components, three weights, fourteen complexity adjustments. The most-asked metric.',
+    weight: 'Very high (numerical)',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Function Point Analysis (FPA), introduced by Allan Albrecht of IBM in 1979, measures software size from the user's perspective rather than the programmer's. Its appeal is that it can be computed from the SRS, before any code exists.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Count <strong>five</strong> component types — External Inputs, External Outputs, External Inquiries, Internal Logical Files, External Interface Files. Weight each by complexity (low/avg/high). Sum to get UFP. Apply technical complexity adjustment to get FP.</div>
+      </div>
+
+      <h3>The five component types</h3>
+      <ul>
+        <li><strong>External Inputs (EI):</strong> data crossing into the system from outside.</li>
+        <li><strong>External Outputs (EO):</strong> data crossing out — reports, derived values.</li>
+        <li><strong>External Inquiries (EQ):</strong> input-output pairs — queries with no derivation.</li>
+        <li><strong>Internal Logical Files (ILF):</strong> data stores maintained within the system.</li>
+        <li><strong>External Interface Files (EIF):</strong> data referenced but maintained by another system.</li>
+      </ul>
+
+      <h3>Weights</h3>
+      <table class="compare-table">
+        <thead><tr><th>Component</th><th>Low</th><th>Average</th><th>High</th></tr></thead>
+        <tbody>
+          <tr><td>External Input</td><td>3</td><td>4</td><td>6</td></tr>
+          <tr><td>External Output</td><td>4</td><td>5</td><td>7</td></tr>
+          <tr><td>External Inquiry</td><td>3</td><td>4</td><td>6</td></tr>
+          <tr><td>Internal Logical File</td><td>7</td><td>10</td><td>15</td></tr>
+          <tr><td>External Interface File</td><td>5</td><td>7</td><td>10</td></tr>
+        </tbody>
+      </table>
+
+      <h3>The calculation</h3>
+      <div class="formula">
+        <div class="formula-label">Unadjusted Function Points</div>
+        UFP = Σ (count × weight) over all five components
+      </div>
+      <div class="formula">
+        <div class="formula-label">Complexity Adjustment Factor</div>
+        CAF = 0.65 + 0.01 × ΣF<sub>i</sub> &nbsp;&nbsp;(F<sub>i</sub>: 14 factors, each rated 0–5)
+      </div>
+      <div class="formula">
+        <div class="formula-label">Function Points</div>
+        FP = UFP × CAF
+      </div>
+
+      <h3>The 14 General System Characteristics (F<sub>i</sub>)</h3>
+      <p>Data communications, distributed processing, performance, heavily used config, transaction rate, online data entry, end-user efficiency, online update, complex processing, reusability, installation ease, operational ease, multiple sites, facilitate change.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain Function Point Analysis with all its components. <span class="pyq-marks">10 marks</span></li>
+          <li>Calculate function points for the given system [data provided]. <span class="pyq-marks">10 marks</span></li>
+          <li>List the 14 GSCs used in FP computation. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'cyclomatic',
+    unit: 3,
+    eyebrow: 'Metrics · Essay 06',
+    title: 'Cyclomatic Complexity and Control Flow Graphs',
+    deck: 'McCabe\'s 1976 metric — the one numerical question you cannot afford to fumble.',
+    cardDeck: 'Three formulae, all equivalent. The CFG, the regions, the predicates.',
+    weight: 'Very high (numerical)',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Thomas McCabe introduced cyclomatic complexity in 1976 as a measure of the number of linearly independent paths through a program. It is computed from the program's Control Flow Graph and indicates both testing effort and maintenance difficulty.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Three equivalent formulae: V(G) = <strong>E − N + 2</strong> &nbsp;|&nbsp; V(G) = <strong>P + 1</strong> &nbsp;|&nbsp; V(G) = <strong>number of regions</strong> in the planar CFG. Where E = edges, N = nodes, P = predicate nodes.</div>
+      </div>
+
+      <h3>Building the Control Flow Graph</h3>
+      <p>A CFG is a directed graph in which nodes represent statements (or basic blocks) and edges represent control transfer. Sequential statements collapse into a single node; branches create additional edges; loops create back-edges.</p>
+
+      <h3>The three formulae</h3>
+      <div class="formula">
+        <div class="formula-label">From edges and nodes</div>
+        V(G) = E − N + 2
+      </div>
+      <div class="formula">
+        <div class="formula-label">From predicates</div>
+        V(G) = P + 1 &nbsp;&nbsp;(P = number of decision/predicate nodes; binary decisions count once)
+      </div>
+      <div class="formula">
+        <div class="formula-label">From regions</div>
+        V(G) = R &nbsp;&nbsp;(R = number of enclosed regions in the planar CFG, including the outer region)
+      </div>
+
+      <h3>Worked example</h3>
+      <p>For the snippet <code>if (a &gt; b) { x = a; } else { x = b; } print(x);</code> — the CFG has 5 nodes (start, predicate, two branches, merge/print), 5 edges (start→pred, pred→a-branch, pred→b-branch, both→merge), 1 predicate node. By each formula: E − N + 2 = 5 − 5 + 2 = 2; P + 1 = 1 + 1 = 2; regions in the planar drawing = 2. All agree.</p>
+
+      <h3>Interpretation</h3>
+      <table class="compare-table">
+        <thead><tr><th>V(G)</th><th>Risk</th></tr></thead>
+        <tbody>
+          <tr><td>1–10</td><td>Simple — low risk</td></tr>
+          <tr><td>11–20</td><td>Moderate — moderate risk</td></tr>
+          <tr><td>21–50</td><td>Complex — high risk</td></tr>
+          <tr><td>&gt; 50</td><td>Untestable — very high risk</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Compute the cyclomatic complexity of the given program. Draw its CFG. <span class="pyq-marks">10 marks</span></li>
+          <li>What is cyclomatic complexity? Discuss its three formulae. <span class="pyq-marks">7 marks</span></li>
+          <li>Why is cyclomatic complexity important in testing? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+
+  // ============ UNIT IV ============
+  {
+    id: 'testing-objectives',
+    unit: 4,
+    eyebrow: 'Testing · Essay 01',
+    title: 'Testing objectives and the levels of testing',
+    deck: 'Unit, integration, system, acceptance — and the Myers definition every paper expects.',
+    cardDeck: 'Why we test, what we test for, and the canonical four-level hierarchy.',
+    weight: 'Very high',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Software testing is the process of executing a program with the intent of finding errors — not, as is sometimes assumed, the intent of demonstrating correctness. The distinction is Glenford Myers's, from <em>The Art of Software Testing</em> (1979), and it is a reliable opening line in any answer.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Testing objective = find defects efficiently. Four levels: <strong>Unit</strong> (modules), <strong>Integration</strong> (interfaces), <strong>System</strong> (whole system against requirements), <strong>Acceptance</strong> (user validates fitness). Plus regression — re-running after changes.</div>
+      </div>
+
+      <h3>Testing objectives</h3>
+      <ul>
+        <li>To find errors not previously discovered.</li>
+        <li>A successful test is one that uncovers a defect.</li>
+        <li>To verify that the software meets specification.</li>
+        <li>To validate that the software meets user needs.</li>
+      </ul>
+
+      <h3>The levels</h3>
+      <ul>
+        <li><strong>Unit Testing.</strong> Tests individual modules in isolation. Performed by developers, often using stubs and drivers.</li>
+        <li><strong>Integration Testing.</strong> Tests interactions between integrated modules. Strategies: top-down, bottom-up, sandwich, big-bang.</li>
+        <li><strong>System Testing.</strong> Tests the complete integrated system against the SRS. Includes functional, performance, security, usability.</li>
+        <li><strong>Acceptance Testing.</strong> Performed by the customer to determine whether to accept delivery. Alpha (in-house) and Beta (limited external).</li>
+      </ul>
+
+      <h3>Specialised tests</h3>
+      <p><strong>Regression testing:</strong> selectively re-running existing tests after changes to confirm no regression. <strong>Functional testing:</strong> verifies what the system does. <strong>Performance testing:</strong> verifies how well it does it under load.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>What are the objectives of software testing? Discuss its levels. <span class="pyq-marks">10 marks</span></li>
+          <li>Differentiate between unit and integration testing. <span class="pyq-marks">5 marks</span></li>
+          <li>What is regression testing? When is it performed? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'whitebox-blackbox',
+    unit: 4,
+    eyebrow: 'Testing · Essay 02',
+    title: 'White-box and Black-box testing',
+    deck: 'Two complementary perspectives — and the techniques specific to each.',
+    cardDeck: 'Structural vs functional. Path coverage vs equivalence partitioning. The pair examiners always pair.',
+    weight: 'Very high',
+    readTime: '5 min',
+    body: `
+      <p class="lede">Black-box and white-box testing are not competitors but complements. They differ in what the tester sees: black-box treats the software as opaque and tests against the specification; white-box exploits knowledge of the internal structure.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Black-box:</strong> tests behaviour from outside — equivalence partitioning, boundary value analysis, decision tables. <strong>White-box:</strong> tests structure from inside — statement coverage, branch coverage, path coverage.</div>
+      </div>
+
+      <h3>Black-box (functional) testing</h3>
+      <p>Tests are derived from the specification. The internal structure is irrelevant. Common techniques:</p>
+      <ul>
+        <li><strong>Equivalence partitioning:</strong> divide input domain into classes within which behaviour is expected to be equivalent; test one representative.</li>
+        <li><strong>Boundary value analysis:</strong> test at the edges of partitions, where defects cluster.</li>
+        <li><strong>Decision table testing:</strong> derive tests from condition-action tables.</li>
+        <li><strong>State transition testing:</strong> derive tests from state machines.</li>
+        <li><strong>Cause-effect graphing.</strong></li>
+      </ul>
+
+      <h3>White-box (structural) testing</h3>
+      <p>Tests are derived from the code. Coverage criteria define adequacy.</p>
+      <ul>
+        <li><strong>Statement coverage:</strong> every statement executed at least once.</li>
+        <li><strong>Branch (decision) coverage:</strong> every branch of every decision exercised.</li>
+        <li><strong>Path coverage:</strong> every linearly independent path executed — guided by cyclomatic complexity.</li>
+        <li><strong>Condition coverage:</strong> each Boolean sub-condition evaluated to both true and false.</li>
+        <li><strong>Loop testing:</strong> exercise loops at zero, one, two, typical, max, max+1 iterations.</li>
+      </ul>
+
+      <h3>Comparison</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>Black-box</th><th>White-box</th></tr></thead>
+        <tbody>
+          <tr><td>Knowledge required</td><td>Specification</td><td>Source code</td></tr>
+          <tr><td>Performed by</td><td>Testers, end users</td><td>Developers</td></tr>
+          <tr><td>Detects</td><td>Missing functions, interface errors</td><td>Logic errors, dead code</td></tr>
+          <tr><td>Coverage measure</td><td>Spec coverage</td><td>Code coverage</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Differentiate between black-box and white-box testing with examples. <span class="pyq-marks">10 marks</span></li>
+          <li>Explain equivalence partitioning and boundary value analysis. <span class="pyq-marks">7 marks</span></li>
+          <li>What is path coverage? How is it related to cyclomatic complexity? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'integration-strategies',
+    unit: 4,
+    eyebrow: 'Testing · Essay 03',
+    title: 'Top-down and Bottom-up Integration Testing',
+    deck: 'Stubs and drivers — the auxiliary code that makes incremental integration possible.',
+    cardDeck: 'Two strategies, each with a hidden cost. Plus sandwich and big-bang.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Integration testing exercises the interfaces between modules. The choice of strategy — top-down, bottom-up, sandwich, big-bang — is dictated by the order in which modules are integrated, and each carries a different cost in auxiliary code.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Top-down:</strong> integrate from the main module downward; needs <em>stubs</em> for unimplemented children. <strong>Bottom-up:</strong> integrate from leaves upward; needs <em>drivers</em> to invoke them. <strong>Sandwich:</strong> both at once. <strong>Big-bang:</strong> integrate everything at once — high-risk.</div>
+      </div>
+
+      <h3>Top-down integration</h3>
+      <p>Begin with the top-level (main) module. Replace lower-level modules with <strong>stubs</strong> — placeholder routines that simulate the called module's behaviour. Replace stubs with real modules in depth-first or breadth-first order.</p>
+      <p><em>Advantage:</em> high-level design defects surface early. <em>Disadvantage:</em> low-level modules are tested late; many stubs needed.</p>
+
+      <h3>Bottom-up integration</h3>
+      <p>Begin with the lowest-level modules. Use <strong>drivers</strong> — auxiliary routines that invoke the module under test with appropriate parameters. Combine modules into clusters; replace drivers with the next level up.</p>
+      <p><em>Advantage:</em> useful utility modules verified early; no stubs needed. <em>Disadvantage:</em> the system as a whole appears late; drivers add work.</p>
+
+      <h3>Sandwich (hybrid) integration</h3>
+      <p>Combine top-down and bottom-up. The system is divided into a target layer in the middle; integration proceeds outward.</p>
+
+      <h3>Big-bang integration</h3>
+      <p>All modules are integrated at once and the entire system tested. Defect localisation is hard. Reserved for small systems or where time pressure overrides risk.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Compare top-down and bottom-up integration testing. <span class="pyq-marks">10 marks</span></li>
+          <li>What are stubs and drivers? Why are they needed? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'alpha-beta',
+    unit: 4,
+    eyebrow: 'Testing · Essay 04',
+    title: 'Alpha and Beta testing',
+    deck: 'The two acceptance-testing variants — and why both exist.',
+    cardDeck: 'In-house, then in-the-wild. The last barrier before release.',
+    weight: 'Medium',
+    readTime: '3 min',
+    body: `
+      <p class="lede">Alpha and Beta tests are the two principal forms of acceptance testing. They differ in environment, audience, and developer presence.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Alpha:</strong> performed by users at the developer's site, with developer present. <strong>Beta:</strong> performed by selected external customers in their own environment, without the developer present.</div>
+      </div>
+
+      <h3>Alpha testing</h3>
+      <p>The first level of customer testing. Conducted in-house, in a controlled environment. The developer can observe, record issues, and intervene. Detects use-pattern defects that internal testing misses.</p>
+
+      <h3>Beta testing</h3>
+      <p>The second level. The software is released to a small group of selected customers who use it in production-like settings. The developer is not present; defects are reported back. Surfaces environment-specific defects and usability problems at scale.</p>
+
+      <h3>Comparison</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>Alpha</th><th>Beta</th></tr></thead>
+        <tbody>
+          <tr><td>Location</td><td>Developer's site</td><td>Customer's site</td></tr>
+          <tr><td>Developer present</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Environment</td><td>Simulated</td><td>Real</td></tr>
+          <tr><td>Defects found</td><td>Use-pattern</td><td>Environment, scale</td></tr>
+          <tr><td>Performed before</td><td>Beta</td><td>General release</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Differentiate between alpha and beta testing. <span class="pyq-marks">5 marks</span></li>
+          <li>What is acceptance testing? Discuss its forms. <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'static-testing',
+    unit: 4,
+    eyebrow: 'Testing · Essay 05',
+    title: 'Static testing: reviews, walkthroughs, inspections',
+    deck: 'The defects you find before running the program — often the cheapest defects to fix.',
+    cardDeck: 'FTR, walkthrough, code inspection — three variants on the same idea: read carefully, in groups.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Static testing examines the artefact — code, design, documentation — without executing it. The premise, supported by Boehm's cost-of-defect curve, is that defects found by reading are far cheaper than defects found by running.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Three formal techniques: <strong>Formal Technical Review</strong> (structured peer evaluation), <strong>Walkthrough</strong> (author guides team through the artefact), <strong>Code Inspection</strong> (Fagan-style, checklist-driven, defect-focused).</div>
+      </div>
+
+      <h3>Formal Technical Review (FTR)</h3>
+      <p>A structured meeting attended by 3–5 reviewers including the author, a moderator, and a recorder. Goals: confirm conformance to specification, identify defects, ensure the artefact meets predefined standards. Defects are logged but not corrected during the review.</p>
+
+      <h3>Walkthrough</h3>
+      <p>A less formal review in which the author leads the team through the artefact, explaining the logic. Reviewers raise questions and identify problems. Effective at training new team members and exposing assumptions.</p>
+
+      <h3>Code Inspection</h3>
+      <p>Michael Fagan's 1976 technique. The most formal and statistically validated form. Driven by a checklist of historically common defect categories. Phases: planning, overview, preparation, inspection meeting, rework, follow-up. Documented to find 60–90% of defects.</p>
+
+      <h3>Comparison</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>FTR</th><th>Walkthrough</th><th>Inspection</th></tr></thead>
+        <tbody>
+          <tr><td>Formality</td><td>Medium</td><td>Low</td><td>High</td></tr>
+          <tr><td>Driven by</td><td>Agenda</td><td>Author narration</td><td>Checklist</td></tr>
+          <tr><td>Roles</td><td>Author, moderator, recorder, reviewers</td><td>Author + reviewers</td><td>Author + 3–6 specific roles</td></tr>
+          <tr><td>Output</td><td>Defect log</td><td>Issues list</td><td>Defect log + metrics</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Compliance with standards</h3>
+      <p>Static testing also verifies adherence to coding standards (naming conventions, complexity limits) and design standards (interface contracts, modularity rules). Non-compliance is flagged like any other defect.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Differentiate between walkthrough, FTR, and code inspection. <span class="pyq-marks">10 marks</span></li>
+          <li>What is static testing? Why is it cost-effective? <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+
+  // ============ UNIT V ============
+  {
+    id: 'maintenance',
+    unit: 5,
+    eyebrow: 'Maintenance · Essay 01',
+    title: 'Software maintenance: the four categories',
+    deck: 'Lehman\'s evolution laws — and the Lientz–Swanson taxonomy that examiners want by name.',
+    cardDeck: 'Corrective, adaptive, perfective, preventive. Why 60% of total cost happens after release.',
+    weight: 'Very high',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Software is an evolutionary entity. Lehman's first law of software evolution states that a system used in a real environment must continue to change or it becomes progressively less useful. Maintenance — the activity of changing software after release — accounts for 60–80% of total lifecycle cost.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Four maintenance categories (Lientz &amp; Swanson, 1980): <strong>Corrective</strong> (fix defects), <strong>Adaptive</strong> (respond to environment change), <strong>Perfective</strong> (improve performance / add features), <strong>Preventive</strong> (anticipate future problems).</div>
+      </div>
+
+      <h3>Corrective maintenance</h3>
+      <p>Fixing defects discovered after release. Reactive — driven by failure reports. Roughly 20% of maintenance effort.</p>
+
+      <h3>Adaptive maintenance</h3>
+      <p>Modifying software to remain usable in a changed environment — new operating systems, new hardware, new regulations. Roughly 25% of effort.</p>
+
+      <h3>Perfective maintenance</h3>
+      <p>Enhancing existing functions or adding new ones in response to user requests. Improving performance, maintainability, or usability without changing core function. The largest share — roughly 50% of effort.</p>
+
+      <h3>Preventive maintenance</h3>
+      <p>Modifying software to make it more maintainable in the future — refactoring, documentation updates, restructuring. Proactive. The smallest share but disproportionately high in long-term value.</p>
+
+      <h3>Cost of maintenance</h3>
+      <p>Cost is driven by team turnover (knowledge loss), age of code, original quality of the design, lack of documentation, and accumulated technical debt. Maintenance cost rises non-linearly with system age — the Lehman second law.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Discuss the categories of software maintenance with examples. <span class="pyq-marks">10 marks</span></li>
+          <li>Why is software maintenance costly? <span class="pyq-marks">7 marks</span></li>
+          <li>Explain the need for software maintenance. <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 're-engineering',
+    unit: 5,
+    eyebrow: 'Maintenance · Essay 02',
+    title: 'Re-engineering and Reverse Engineering',
+    deck: 'When patching stops working — recovering design from code, then rebuilding.',
+    cardDeck: 'Forward, reverse, and re — three directions on the same lifecycle axis.',
+    weight: 'High',
+    readTime: '3 min',
+    body: `
+      <p class="lede">Two related but distinct activities address the problem of legacy systems. Reverse engineering recovers design information from code; re-engineering uses that information to rebuild.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content"><strong>Reverse engineering:</strong> code → design → requirements (recovery only). <strong>Re-engineering:</strong> reverse engineer + restructure + forward engineer (rebuild). <strong>Forward engineering:</strong> the standard requirements → design → code direction.</div>
+      </div>
+
+      <h3>Reverse engineering</h3>
+      <p>The process of analysing an existing system to recover its design and specification. Outputs: architecture diagrams, data models, business rules, requirement statements. Used when documentation has been lost, when the system is to be re-engineered, or when a legacy system must be migrated.</p>
+
+      <h3>Re-engineering</h3>
+      <p>A six-step process: inventory analysis → document restructuring → reverse engineering → code restructuring → data restructuring → forward engineering. Re-engineering preserves functionality while replacing or restructuring the implementation.</p>
+
+      <h3>Comparison</h3>
+      <table class="compare-table">
+        <thead><tr><th>Dimension</th><th>Reverse</th><th>Re-engineering</th></tr></thead>
+        <tbody>
+          <tr><td>Direction</td><td>Code → design</td><td>Code → design → new code</td></tr>
+          <tr><td>Output</td><td>Documentation</td><td>New system</td></tr>
+          <tr><td>Functionality</td><td>Unchanged</td><td>Preserved (re-implemented)</td></tr>
+          <tr><td>Cost</td><td>Lower</td><td>Higher</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Differentiate between forward, reverse, and re-engineering. <span class="pyq-marks">7 marks</span></li>
+          <li>Explain the steps in software re-engineering. <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'scm',
+    unit: 5,
+    eyebrow: 'Project Mgmt · Essay 03',
+    title: 'Software Configuration Management',
+    deck: 'Identifying configuration items, controlling change, and the audit trail.',
+    cardDeck: 'SCM, version control, change-control board, baselines. The discipline that makes change non-chaotic.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Software Configuration Management is the umbrella discipline for managing change in software products. Where maintenance is the activity, SCM is the control system around it.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Five activities: <strong>identification</strong> (what items are tracked), <strong>version control</strong> (history of each item), <strong>change control</strong> (who approves changes), <strong>configuration auditing</strong> (verify actual matches expected), <strong>status reporting</strong>.</div>
+      </div>
+
+      <h3>SCM activities</h3>
+      <ul>
+        <li><strong>Configuration identification.</strong> Define what artefacts are configuration items — code modules, documents, test plans, data — and label them uniquely.</li>
+        <li><strong>Version control.</strong> Maintain a history of each item; allow retrieval of any past version.</li>
+        <li><strong>Change control.</strong> Submit a change request, evaluate impact, approve or reject via a Change Control Board, implement under controlled conditions.</li>
+        <li><strong>Configuration auditing.</strong> Verify that delivered configuration items meet specifications.</li>
+        <li><strong>Status reporting.</strong> Communicate changes to stakeholders.</li>
+      </ul>
+
+      <h3>Baselines</h3>
+      <p>A baseline is a configuration that has been formally reviewed and agreed upon. Common baselines: functional (post-SRS approval), allocated (post-design approval), product (post-acceptance). Once a baseline is established, changes go through change control.</p>
+
+      <h3>CASE tools</h3>
+      <p>Computer-Aided Software Engineering tools support SCM activities. Examples: version-control systems (Git, SVN), build systems, automated testing frameworks, requirement-tracing tools. Modern stacks integrate these into CI/CD pipelines.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain SCM and its activities. <span class="pyq-marks">10 marks</span></li>
+          <li>What is a baseline in SCM? <span class="pyq-marks">5 marks</span></li>
+          <li>Discuss the change control process. <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'cocomo',
+    unit: 5,
+    eyebrow: 'Project Mgmt · Essay 04',
+    title: 'COCOMO: Constructive Cost Model',
+    deck: 'Boehm\'s 1981 estimation model — three modes, three levels, and the formulae you must produce.',
+    cardDeck: 'Organic, semi-detached, embedded. Basic, intermediate, detailed. Effort, schedule, staff.',
+    weight: 'Very high (numerical)',
+    readTime: '5 min',
+    body: `
+      <p class="lede">The Constructive Cost Model, proposed by Barry Boehm in 1981, estimates effort, schedule, and staffing for a software project from its size in lines of code. Despite being four decades old it remains the most reliably examined cost-estimation model.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Three project modes (Organic, Semi-detached, Embedded). Three levels (Basic, Intermediate, Detailed). Effort = a × (KLOC)<sup>b</sup>. Schedule = c × (Effort)<sup>d</sup>. Staff = Effort / Schedule.</div>
+      </div>
+
+      <h3>The three modes</h3>
+      <ul>
+        <li><strong>Organic.</strong> Small team, familiar environment, simple requirements. e.g. small business apps. KLOC typically &lt; 50.</li>
+        <li><strong>Semi-detached.</strong> Medium team, mixed experience, intermediate complexity. e.g. transaction-processing systems. KLOC up to 300.</li>
+        <li><strong>Embedded.</strong> Strong constraints, complex integration with hardware, regulations. e.g. avionics, OS kernels. Any size.</li>
+      </ul>
+
+      <h3>Basic COCOMO formulae</h3>
+      <table class="compare-table">
+        <thead><tr><th>Mode</th><th>Effort (PM)</th><th>Schedule (months)</th></tr></thead>
+        <tbody>
+          <tr><td>Organic</td><td>2.4 × (KLOC)<sup>1.05</sup></td><td>2.5 × (Effort)<sup>0.38</sup></td></tr>
+          <tr><td>Semi-detached</td><td>3.0 × (KLOC)<sup>1.12</sup></td><td>2.5 × (Effort)<sup>0.35</sup></td></tr>
+          <tr><td>Embedded</td><td>3.6 × (KLOC)<sup>1.20</sup></td><td>2.5 × (Effort)<sup>0.32</sup></td></tr>
+        </tbody>
+      </table>
+      <p>Effort is in person-months (PM); KLOC is thousands of delivered lines of code.</p>
+
+      <h3>Intermediate COCOMO</h3>
+      <p>Refines the basic estimate by an Effort Adjustment Factor (EAF), the product of 15 cost drivers across four categories: product attributes, computer attributes, personnel attributes, project attributes. Each driver is rated very low to extra high; the product gives EAF, and adjusted effort = EAF × (basic formula effort).</p>
+
+      <h3>Detailed COCOMO</h3>
+      <p>Applies the EAF differently in each phase of the lifecycle, recognising that personnel quality matters more in design than in coding.</p>
+
+      <h3>Staffing</h3>
+      <div class="formula">
+        <div class="formula-label">Average staff size</div>
+        Staff = Effort / Schedule (in persons)
+      </div>
+
+      <h3>Worked example</h3>
+      <p>A 32 KLOC organic project: Effort = 2.4 × 32<sup>1.05</sup> ≈ 2.4 × 38.8 ≈ 91 PM. Schedule = 2.5 × 91<sup>0.38</sup> ≈ 2.5 × 5.5 ≈ 13.7 months. Staff ≈ 91 / 13.7 ≈ 6.6 persons.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Explain COCOMO with its three modes and three levels. <span class="pyq-marks">10 marks</span></li>
+          <li>Estimate the effort, schedule, and staff for a [given KLOC, given mode] project using basic COCOMO. <span class="pyq-marks">10 marks</span></li>
+          <li>Differentiate between basic, intermediate, and detailed COCOMO. <span class="pyq-marks">7 marks</span></li>
+        </ol>
+      </div>
+    `
+  },
+  {
+    id: 'risk',
+    unit: 5,
+    eyebrow: 'Project Mgmt · Essay 05',
+    title: 'Software Risk Analysis and Management',
+    deck: 'Boehm\'s second contribution: making risk a first-class artefact of the project plan.',
+    cardDeck: 'Identification, projection, mitigation, monitoring. The RMMM plan and why it exists.',
+    weight: 'High',
+    readTime: '4 min',
+    body: `
+      <p class="lede">Risk is the possibility that an undesirable event will occur and adversely affect the project. Risk management is the discipline of identifying risks early enough to act on them — Boehm's central insight in the Spiral model and the source of the RMMM plan.</p>
+
+      <div class="tldr">
+        <div class="tldr-label">The 30-second version</div>
+        <div class="tldr-content">Four activities: <strong>identification</strong> (what could go wrong), <strong>projection</strong> (probability × impact), <strong>mitigation</strong> (reduce probability), <strong>monitoring</strong> (track signals). Documented in an RMMM plan.</div>
+      </div>
+
+      <h3>Risk categories</h3>
+      <ul>
+        <li><strong>Project risks.</strong> Threaten schedule and resources — staffing, budget, timeline.</li>
+        <li><strong>Technical risks.</strong> Threaten the product — design, implementation, interface, verification.</li>
+        <li><strong>Business risks.</strong> Threaten viability — market, strategy, sales, management.</li>
+      </ul>
+
+      <h3>The RMMM plan</h3>
+      <p>Risk Mitigation, Monitoring, and Management plan. For each identified risk:</p>
+      <ul>
+        <li>Document probability and impact.</li>
+        <li>Define mitigation steps to reduce probability.</li>
+        <li>Define monitoring indicators — how do we know the risk is materialising?</li>
+        <li>Define management plan — what to do if the risk does occur.</li>
+      </ul>
+
+      <h3>Resource Allocation</h3>
+      <p>Risk-driven resource allocation directs the most experienced personnel and the most schedule slack to the highest-priority risks. Common allocation models: top-down by activity, bottom-up by task, and the work breakdown structure approach.</p>
+
+      <div class="pyq-block">
+        <div class="pyq-label">Likely exam questions</div>
+        <h4>What AKTU has historically asked here</h4>
+        <ol>
+          <li>Discuss software risk analysis and management. <span class="pyq-marks">10 marks</span></li>
+          <li>Explain the RMMM plan with an example. <span class="pyq-marks">7 marks</span></li>
+          <li>What are the categories of software risks? <span class="pyq-marks">5 marks</span></li>
+        </ol>
+      </div>
+    `
+  }
+];
+
+// =============================================================
+// RENDER
+// =============================================================
+function renderHome() {
+  for (let unit = 1; unit <= 5; unit++) {
+    const grid = document.getElementById('grid-' + unit);
+    if (!grid) continue;
+    grid.innerHTML = '';
+    ARTICLES.filter(a => a.unit === unit).forEach((a, i) => {
+      const card = document.createElement('div');
+      card.className = 'article-card';
+      card.onclick = () => openArticle(a.id);
+      card.innerHTML = `
+        <div class="card-meta">
+          <span>Essay ${String(i + 1).padStart(2, '0')}</span>
+          <span class="weight">${a.weight}</span>
+        </div>
+        <div class="card-title">${a.title}</div>
+        <div class="card-deck">${a.cardDeck}</div>
+        <div class="card-byline">${a.readTime} read · Unit ${a.unit}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+}
+
+function openArticle(id) {
+  const a = ARTICLES.find(x => x.id === id);
+  if (!a) return;
+
+  document.getElementById('home-view').classList.add('hidden');
+  document.getElementById('reading-view').classList.add('active');
+
+  document.getElementById('article-content').innerHTML = `
+    <header class="article-header fade-in">
+      <div class="article-eyebrow">${a.eyebrow}</div>
+      <h1 class="article-title">${a.title}</h1>
+      <p class="article-deck">${a.deck}</p>
+      <div class="article-meta-row">
+        <span class="pill">Unit ${a.unit}</span>
+        <span>${a.readTime} read</span>
+        <span>${a.weight}</span>
+      </div>
+    </header>
+    <div class="article-body fade-in">${a.body}</div>
+  `;
+
+  // Prev / next nav
+  const idx = ARTICLES.indexOf(a);
+  const prev = idx > 0 ? ARTICLES[idx - 1] : null;
+  const next = idx < ARTICLES.length - 1 ? ARTICLES[idx + 1] : null;
+  let navHtml = '';
+  if (prev) {
+    navHtml += `<a class="prev" onclick="openArticle('${prev.id}')">
+      <div class="nav-dir">← Previous</div>
+      <div class="nav-title">${prev.title}</div>
+    </a>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (next) {
+    navHtml += `<a class="next" onclick="openArticle('${next.id}')">
+      <div class="nav-dir">Next →</div>
+      <div class="nav-title">${next.title}</div>
+    </a>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  document.getElementById('article-nav').innerHTML = navHtml;
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  history.pushState({ article: id }, '', '#' + id);
+}
+
+function goHome() {
+  document.getElementById('home-view').classList.remove('hidden');
+  document.getElementById('reading-view').classList.remove('active');
+  history.pushState({}, '', window.location.pathname);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function scrollToUnit(id) {
+  // make sure we're on home view
+  if (document.getElementById('reading-view').classList.contains('active')) {
+    goHome();
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  } else {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+// Date in masthead
+(function setDate() {
+  const d = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('today-date').textContent = months[d.getMonth()] + ' ' + d.getFullYear();
+})();
+
+// Browser back support
+window.addEventListener('popstate', (e) => {
+  if (e.state && e.state.article) {
+    openArticle(e.state.article);
+  } else {
+    goHome();
+  }
+});
+
+// Initial route
+renderHome();
+if (window.location.hash) {
+  const id = window.location.hash.replace('#', '');
+  if (ARTICLES.find(x => x.id === id)) openArticle(id);
+}
+</script>
+</body>
+</html>
